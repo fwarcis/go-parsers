@@ -253,6 +253,58 @@ func (c *Consumer[V]) Maximum(
 	return !isMatched(val)
 }
 
+// Count matches exactly n consecutive values accepted by isMatched.
+// Unlike Exactly, it does not check the value following the n-th match.
+func (c *Consumer[V]) Count(
+	n int,
+	isMatched func(V) bool,
+	mode Mode,
+) (ok bool) {
+	if c.isFailed || c.err != nil {
+		return false
+	}
+
+	if mode&ModeNotFail == 0 {
+		defer func() {
+			if !ok {
+				c.isFailed = true
+			}
+		}()
+	}
+
+	stepCount := 0
+
+	if mode&ModeUnscan != 0 {
+		defer func() {
+			c.src.Unscan(stepCount)
+		}()
+	}
+
+	for ; stepCount < n; stepCount++ {
+		val, has := c.src.Peek()
+		if !has {
+			c.err = c.src.Err()
+
+			return false
+		}
+
+		if !isMatched(val) {
+			return false
+		}
+
+		if mode&ModeNotAdd == 0 {
+			c.err = c.targ.Add(val)
+			if c.err != nil {
+				return false
+			}
+		}
+
+		c.src.Next()
+	}
+
+	return true
+}
+
 // ForEach matches n repetitions of sequence against consecutive source values.
 func (c *Consumer[V]) ForEach(
 	n int,
