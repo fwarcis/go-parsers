@@ -9,7 +9,8 @@ type Source[V any] interface {
 	// Next advances the source by one value.
 	Next()
 
-	// Unscan restores the source state by undoing stepCount [Source.Next] calls.
+	// Unscan restores the source state by undoing stepCount [Source.Next]
+	// calls.
 	Unscan(stepCount int)
 
 	// Peek returns the current value without advancing the source.
@@ -17,7 +18,8 @@ type Source[V any] interface {
 	//
 	// - If ok is true, [Source.Err] must return nil.
 	//
-	// - If ok is false, [Source.Err] determines whether the source is exhausted or has failed.
+	// - If ok is false, [Source.Err] determines whether the source is exhausted
+	// or has failed.
 	Peek() (val V, ok bool)
 
 	// Err returns the source error.
@@ -51,33 +53,6 @@ func New[V any](
 		targ: targ,
 	}
 }
-
-// Mode configures [Consumer] matching behavior.
-type Mode uint64
-
-const (
-	// DefaultMode enables failure propagation and value addition.
-	DefaultMode = Mode(0)
-
-	// CheckMode matches values without failing the [Consumer],
-	// adding them to the [Target], or advancing the [Source].
-	CheckMode = ModeNotFail | ModeNotAdd | ModeUnscan
-
-	// IgnoreMode matches and advances the [Source] without failing the [Consumer]
-	// or adding values to the [Target].
-	IgnoreMode = ModeNotFail | ModeNotAdd
-)
-
-const (
-	// ModeNotFail prevents a failed match from failing the [Consumer].
-	ModeNotFail Mode = 1 << iota
-
-	// ModeNotAdd prevents matched values from being added to the [Target].
-	ModeNotAdd
-
-	// ModeUnscan restores the [Source] state after [Consumer] matching methods.
-	ModeUnscan
-)
 
 // Exactly matches exactly n consecutive values accepted by isMatched.
 // The next value must be rejected by isMatched or the source must be exhausted.
@@ -139,7 +114,8 @@ func (c *Consumer[V]) Exactly(
 }
 
 // Minimum matches at least n consecutive values accepted by isMatched.
-// Matching continues until isMatched rejects a value or the source is exhausted.
+// Matching continues until isMatched rejects a value or the source is
+// exhausted.
 func (c *Consumer[V]) Minimum(
 	n int,
 	isMatched func(V) bool,
